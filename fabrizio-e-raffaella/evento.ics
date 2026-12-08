@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Invito digitale//IT
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:fabrizio-raffaella-20091017@invito
+DTSTAMP:20261208T060000Z
+DTSTART;TZID=Europe/Rome:20091017T170000
+DTEND;TZID=Europe/Rome:20091018T010000
+SUMMARY:Matrimonio di Fabrizio e Raffaella
+LOCATION:Belvedere di Capo Coda Cavallo, San Teodoro (SS)
+DESCRIPTION:Cerimonia ore 17:00, ricevimento ore 20:00 a La Cinta, San Teodoro.
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Domani ci sposiamo!
+END:VALARM
+END:VEVENT
+END:VCALENDAR
