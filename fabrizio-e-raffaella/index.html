@@ -429,6 +429,10 @@ footer small{display:block;margin-top:16px;font-size:13px;opacity:.85}
     <p style="color:var(--soft);margin:0" data-en="If you wish to contribute to our honeymoon:">Se desiderate contribuire al nostro viaggio di nozze:</p>
     <div class="iban"><code id="ibantxt">IT00 X000 0000 0000 0000 0000 000</code><button class="btn rose" id="copia" type="button" data-en="Copy">Copia</button></div>
     <p class="demo" data-en="Example code: the real one is shown in the couple's invitation.">IBAN di esempio: in un invito vero c'è quello degli sposi.</p>
+    <div class="lista-box" style="text-align:center;margin-top:30px">
+      <p style="margin:0 0 10px;color:var(--soft)" data-en="Or choose a gift from our list">Oppure scegliete un regalo dalla nostra lista</p>
+      <a class="btn" href="lista/"><span data-en="🎁 See the wedding list">🎁 Vedi la lista nozze</span></a>
+    </div>
   </div>
 </section>
 
@@ -472,6 +476,7 @@ $('lingua').addEventListener('click',()=>{
   phs.forEach(e=>e.placeholder=lang==='en'?e.dataset.enPh:e.dataset.itPh);
   $('lingua').textContent=lang==='en'?'IT':'EN';
   document.documentElement.lang=lang;
+  try{sessionStorage.setItem('lingua',lang)}catch(e){} /* la lista nozze si apre nella stessa lingua */
 });
 
 /* musica: carillon originale (file musica.mp3) */
