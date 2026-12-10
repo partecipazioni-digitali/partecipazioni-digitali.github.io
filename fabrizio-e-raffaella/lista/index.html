@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Lista nozze · Fabrizio e Raffaella</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fcf1d4;--paper:#fffdf8;--crema:#fbf5e6;--ink:#263a24;--soft:#5a6652;--sage:#3f6b3a;--sage-d:#2c4a29;--gold:#c99a2e;--gold-t:#a77a18;--line:#e8dcc2;--oro:linear-gradient(135deg,#f7df8e,#d8aa45 42%,#a87b1f 70%,#ebc865)}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:var(--bg);color:var(--ink);font:300 17px/1.55 Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:clip}
+.indietro{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;z-index:20;background:rgba(255,253,248,.92);color:#263a24;font:500 13px Jost,sans-serif;text-decoration:none;padding:7px 13px;border-radius:18px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.lingua{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:20;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,253,248,.92);color:var(--sage-d);font:500 13px Jost,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.top{text-align:center;padding:58px 22px 30px;background:radial-gradient(circle at 50% 0,#fff8e2,var(--bg) 70%)}
+.corsivo{font-family:"Great Vibes",cursive;color:var(--gold-t);font-size:34px;line-height:1}
+h1{font:600 36px/1.1 "Cormorant Garamond",serif;margin:8px 0 6px;letter-spacing:.04em}
+h1 em{font-family:"Great Vibes",cursive;font-style:normal;font-weight:400;color:var(--gold-t);font-size:.8em;margin:0 .15em}
+.data{letter-spacing:.18em;font-size:13px;color:var(--soft);text-transform:uppercase}
+.ramo{width:180px;height:22px;margin:14px auto 0;display:block}
+.intro{max-width:30ch;margin:14px auto 0;font:italic 500 20px/1.4 "Cormorant Garamond",serif;color:var(--soft)}
+.box{max-width:560px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 20px;border-radius:999px;border:1px solid var(--sage);background:var(--sage);color:#fff;font:400 15px Jost,sans-serif;text-decoration:none;cursor:pointer}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.oro{background:var(--oro);border:0;color:#3b2a08;font-weight:500;box-shadow:0 6px 14px -6px rgba(140,100,20,.7)}
+.btn.bianco{background:#fff;color:var(--sage-d);border-color:#fff}
+.btn:disabled{opacity:.6;cursor:default}
+.btn:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* negozio */
+.negozio{background:linear-gradient(160deg,#335a2f,#4f7a47 60%,#5f855a);color:#fff;border-top:3px solid var(--gold);padding:34px 20px 36px;text-align:center}
+.negozio .corsivo{color:#f2d47e;font-size:30px}
+.negozio h2{font:600 30px/1.15 "Cormorant Garamond",serif;margin:4px 0 2px}
+.negozio .desc{color:#e3eadb;font-size:15px}
+.negozio .ind{margin:12px 0 16px;font-size:16px}
+.negozio .azioni{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.negozio .frase{margin-top:16px;font-size:14px;color:#f2e6c4;font-style:italic}
+
+/* regali */
+.regali{padding:30px 16px 40px;background:var(--crema);border-top:3px solid var(--gold)}
+.titolo{text-align:center;font:600 28px "Cormorant Garamond",serif}
+.conta{text-align:center;color:var(--soft);font-size:15px;margin:2px 0 14px}
+.filtro{display:flex;justify-content:center;gap:6px;margin-bottom:16px}
+.filtro button{font:400 14px Jost,sans-serif;padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--soft);cursor:pointer}
+.filtro button.on{background:var(--sage);border-color:var(--sage);color:#fff}
+.griglia{display:grid;gap:12px}
+.regalo{display:grid;grid-template-columns:64px 1fr;gap:4px 14px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 14px 14px 12px;box-shadow:0 10px 22px -18px rgba(60,70,40,.6);transition:opacity .4s,filter .4s}
+.ic{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffaf0,#f4e6c2);border:1px solid #ecd9a8;display:grid;place-items:center;grid-row:span 2}
+.ic svg{width:38px;height:38px;fill:none;stroke:var(--gold-t);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.regalo h3{font:600 21px/1.15 "Cormorant Garamond",serif}
+.regalo .nota{font-size:14px;color:var(--soft);line-height:1.35}
+.riga{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;flex-wrap:wrap}
+.prezzo{font:500 15px Jost,sans-serif;color:var(--gold-t)}
+.prezzo small{display:block;font:400 12px Jost,sans-serif;color:var(--soft);letter-spacing:.04em}
+.stato{font:500 14px Jost,sans-serif;padding:8px 14px;border-radius:999px;background:#efe7d3;color:#7b6d4c;display:inline-flex;align-items:center;gap:6px}
+.stato.mio{background:#e3eedb;color:var(--sage-d)}
+.regalo.preso{opacity:.62;filter:saturate(.5)}
+.regalo.preso.mio{opacity:1;filter:none;border-color:#b9cfac}
+.regalo.appena{animation:appena 1.2s ease}
+@keyframes appena{30%{box-shadow:0 0 0 6px rgba(201,154,46,.35)}}
+.barra{grid-column:1/-1;height:8px;border-radius:8px;background:#efe7d3;overflow:hidden;margin-top:8px}
+.barra i{display:block;height:100%;background:var(--oro);border-radius:8px;transition:width .6s ease}
+.quote-txt{grid-column:1/-1;font-size:13px;color:var(--soft);margin-top:4px}
+.caricamento{text-align:center;color:var(--soft);font-size:15px;padding:20px 0}
+.avviso{display:none;margin:0 auto 14px;max-width:560px;background:#fff3e6;border:1px solid #efc89b;color:#7a4a14;border-radius:14px;padding:10px 14px;font-size:14px;text-align:center}
+.avviso.on{display:block}
+
+/* come funziona */
+.come{padding:30px 22px 34px;text-align:center;border-top:3px solid var(--gold);background:var(--bg)}
+.come ol{list-style:none;display:grid;gap:10px;margin-top:14px;text-align:left;counter-reset:p}
+.come li{counter-increment:p;display:flex;gap:12px;align-items:flex-start;font-size:15px;color:var(--soft)}
+.come li::before{content:counter(p);flex:none;width:28px;height:28px;border-radius:50%;background:var(--oro);color:#3b2a08;font:500 14px/28px Jost,sans-serif;text-align:center}
+footer{text-align:center;font-size:13px;color:var(--soft);padding:22px 20px calc(36px + env(safe-area-inset-bottom));background:var(--bg)}
+footer .demo{display:block;margin-top:6px;font-style:italic}
+
+/* finestra "Lo regalo io" */
+#velo{position:fixed;inset:0;z-index:50;background:rgba(20,28,18,.55);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+#velo.on{opacity:1;visibility:visible;transition:opacity .3s}
+#foglio{position:fixed;left:0;right:0;bottom:0;z-index:51;max-height:92vh;overflow:auto;background:var(--paper);border-radius:24px 24px 0 0;padding:12px 22px calc(26px + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;transition:transform .4s cubic-bezier(.2,.7,.2,1),visibility 0s .4s;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+#foglio.on{transform:none;visibility:visible;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+@media (min-width:640px){#foglio{left:50%;right:auto;width:520px;margin-left:-260px}}
+.maniglia{width:44px;height:5px;border-radius:5px;background:#ddd2b8;margin:0 auto 14px}
+.chiudi{position:absolute;top:12px;right:14px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--soft);font-size:20px;line-height:1;cursor:pointer}
+.f-testa{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.f-testa .ic{grid-row:auto;width:56px;height:56px}
+.f-testa .ic svg{width:32px;height:32px}
+.f-testa h3{font:600 23px/1.15 "Cormorant Garamond",serif}
+.f-testa p{font-size:14px;color:var(--gold-t)}
+#foglio label{display:block;font-size:15px;margin-top:12px;color:var(--ink)}
+#foglio input,#foglio textarea{display:block;width:100%;margin-top:6px;font:400 17px Jost,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+#foglio textarea{min-height:84px;resize:vertical}
+#foglio label small{font-size:inherit;color:var(--soft)}
+.cont{font-size:12px;color:var(--soft);text-align:right;margin-top:3px}
+.err{color:#a3361a;font-size:14px;min-height:20px;margin-top:8px}
+.piccolo{font-size:13px;color:var(--soft);margin-top:12px}
+#conferma{width:100%;margin-top:6px;min-height:50px;font-size:16px}
+.fatto{text-align:center;padding:6px 0 4px}
+.fatto .grazie{font-family:"Great Vibes",cursive;font-size:40px;color:var(--gold-t);line-height:1.1}
+.fatto p{color:var(--soft);font-size:15px;margin-top:8px}
+.iban{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:12px}
+.iban code{font:500 14px/1.4 ui-monospace,Menlo,monospace;background:#fffaf5;border:1px solid var(--line);padding:10px 12px;border-radius:12px;overflow-wrap:anywhere}
+.ruota{width:18px;height:18px;border-radius:50%;border:2px solid rgba(59,42,8,.3);border-top-color:#3b2a08;animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<a class="indietro" href="../" data-en="‹ Invitation">‹ Partecipazione</a>
+<button class="lingua" id="lingua" type="button" aria-label="Lingua / Language">EN</button>
+
+<header class="top">
+ <div class="corsivo" data-en="Our wedding list">La nostra lista nozze</div>
+ <h1 id="titoloSposi">FABRIZIO <em>e</em> RAFFAELLA</h1>
+ <div class="data" id="dataSposi">17 ottobre 2009</div>
+ <svg class="ramo" viewBox="0 0 180 22" fill="none" stroke="#a77a18" stroke-width="1.4"><path d="M4 11h172"/><circle cx="90" cy="11" r="4" fill="#e8c56c"/><g fill="#7c9a5e" stroke="none"><ellipse cx="60" cy="7" rx="7" ry="3" transform="rotate(-20 60 7)"/><ellipse cx="40" cy="15" rx="7" ry="3" transform="rotate(20 40 15)"/><ellipse cx="120" cy="7" rx="7" ry="3" transform="rotate(20 120 7)"/><ellipse cx="140" cy="15" rx="7" ry="3" transform="rotate(-20 140 15)"/></g></svg>
+ <p class="intro" data-en="Your presence is the most beautiful gift. If you would like to give us something, here are our ideas.">Il regalo più bello è la vostra presenza. Se volete farci un dono, qui trovate le nostre idee.</p>
+</header>
+
+<section class="negozio">
+ <div class="box">
+  <div class="corsivo" data-en="The shop">Il negozio</div>
+  <h2 id="nNome"></h2>
+  <div class="desc" id="nDesc"></div>
+  <div class="ind" id="nInd"></div>
+  <div class="azioni" id="nAzioni"></div>
+  <p class="frase" id="nFrase"></p>
+ </div>
+</section>
+
+<section class="regali">
+ <div class="box">
+  <div class="titolo" data-en="The gifts">I regali</div>
+  <div class="conta" id="conta">&nbsp;</div>
+  <div class="filtro" role="group" aria-label="Mostra">
+   <button type="button" class="on" data-f="tutti" data-en="All">Tutti</button>
+   <button type="button" data-f="liberi" data-en="Available only">Solo disponibili</button>
+  </div>
+  <div class="avviso" id="avviso"></div>
+  <div class="griglia" id="griglia"><div class="caricamento">…</div></div>
+ </div>
+</section>
+
+<section class="come">
+ <div class="box">
+  <div class="titolo" data-en="How it works">Come funziona</div>
+  <ol>
+   <li data-en="Choose a gift and tap «I&#39;ll give it».">Scegliete un regalo e toccate «Lo regalo io».</li>
+   <li data-en="Write your name (and, if you like, a message for the couple).">Scrivete il vostro nome (e, se volete, un messaggio per gli sposi).</li>
+   <li data-en="The gift becomes «Already chosen» for everyone, so nobody buys it twice.">Il regalo diventa «Già scelto» per tutti, così nessuno lo prende due volte.</li>
+   <li data-en="Buy it at the shop shown above or, for the items paid by bank transfer, use the couple&#39;s IBAN.">Acquistatelo al negozio indicato sopra, oppure, per le voci con bonifico, usate l'IBAN degli sposi.</li>
+  </ol>
+ </div>
+</section>
+
+<footer>
+ <span data-en="Wedding list of">Lista nozze di</span> <span id="fSposi">Fabrizio e Raffaella</span>
+ <span class="demo" id="fDemo" data-en="Demo list: shop, gifts and prices are examples.">Lista dimostrativa: negozio, regali e prezzi sono di esempio.</span>
+</footer>
+
+<div id="velo"></div>
+<div id="foglio" role="dialog" aria-modal="true" aria-labelledby="fTitolo">
+ <div class="maniglia"></div>
+ <button class="chiudi" type="button" id="chiudi" aria-label="Chiudi / Close">×</button>
+ <div id="fModulo">
+  <div class="f-testa"><div class="ic" id="fIc"></div><div><h3 id="fTitolo"></h3><p id="fPrezzo"></p></div></div>
+  <label><span data-en="Your name">Il tuo nome</span><input id="fNome" maxlength="60" autocomplete="name" autocapitalize="words" placeholder="Es. Zia Anna e zio Paolo" data-en-ph="e.g. Aunt Anna and Uncle Paul"></label>
+  <label><span data-en="A message for the couple <small>(optional)</small>">Un messaggio per gli sposi <small>(facoltativo)</small></span><textarea id="fMsg" maxlength="300" placeholder="Facoltativo" data-en-ph="Optional"></textarea></label>
+  <div class="cont" id="fCont">0 / 300</div>
+  <p class="err" id="fErr" aria-live="polite"></p>
+  <button class="btn oro" type="button" id="conferma">Confermo: lo regalo io</button>
+  <p class="piccolo" data-en="Only the couple can see your name and message. Other guests only see that the gift has been chosen. If you change your mind, write to the couple.">Il nome e il messaggio li vedono solo gli sposi. Gli altri invitati vedono soltanto che il regalo è già stato scelto. Se cambiate idea, scrivete agli sposi.</p>
+ </div>
+ <div id="fFatto" class="fatto" hidden>
+  <div class="grazie" data-en="Thank you!">Grazie!</div>
+  <p id="fFattoTxt"></p>
+  <div id="fIban" hidden>
+   <p data-en="Here is the couple&#39;s IBAN for the bank transfer:">Ecco l'IBAN degli sposi per il bonifico:</p>
+   <div class="iban"><code id="ibanTxt"></code><button class="btn oro" type="button" id="copiaIban">Copia</button></div>
+   <p id="ibanInt" style="font-size:13px"></p>
+  </div>
+  <button class="btn" type="button" id="fOk" style="margin-top:18px" data-en="Back to the list">Torna alla lista</button>
+ </div>
+</div>
+
+<script src="dati-lista.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const L = window.LISTA, $ = id => document.getElementById(id);
+const db = getFirestore(initializeApp(L.firebase));
+const base = "matrimoni/" + L.cartella;
+const CHIAVE = "lista-scelte-" + L.cartella;   /* le scelte fatte da questo telefono */
+let presi = new Set(), primoGiro = true, filtro = "tutti", caricata = false;
+const mie = (() => { try { return JSON.parse(localStorage.getItem(CHIAVE) || "{}"); } catch (e) { return {}; } })();
+const salvaMie = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(mie)); } catch (e) {} };
+const svg = n => '<svg viewBox="0 0 48 48" aria-hidden="true">' + (L.icone[n] || L.icone.piatti) + '</svg>';
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+
+/* ---- lingua: inglese se l'invitato l'ha scelto nella partecipazione o se il telefono non è in italiano ---- */
+let lang = "it";
+try { const s = sessionStorage.getItem("lingua"); if (s) lang = s; else if (!/^it/i.test(navigator.language || "it")) lang = "en"; } catch (e) {}
+const en = () => lang === "en";
+const T = (it, eng) => en() ? eng : it;
+const nomeR = r => en() && r.nome_en ? r.nome_en : r.nome;
+const notaR = r => en() && r.nota_en ? r.nota_en : (r.nota || "");
+const prezzoR = r => en() ? r.prezzo.replace(/^circa\s*/i, "about ").replace(/a quota/i, "per share") : r.prezzo;
+const sposiT = () => en() && L.sposi_en ? L.sposi_en : L.sposi;
+const testi = [...document.querySelectorAll("[data-en]")]; testi.forEach(e => e.dataset.it = e.innerHTML);
+const ph = [...document.querySelectorAll("[data-en-ph]")]; ph.forEach(e => e.dataset.itPh = e.placeholder);
+
+function intestazione() {
+  const [a, b] = sposiT().split(en() ? " and " : " e ");
+  $("titoloSposi").replaceChildren(a.toUpperCase() + " ", el("em", null, T("e", "&")), " " + (b || "").toUpperCase());
+  $("dataSposi").textContent = en() && L.data_en ? L.data_en : L.data; $("fSposi").textContent = sposiT();
+  document.title = T("Lista nozze · ", "Wedding list · ") + sposiT();
+  const n = L.negozio;
+  $("nNome").textContent = n.nome; $("nDesc").textContent = en() && n.descrizione_en ? n.descrizione_en : (n.descrizione || "");
+  $("nInd").textContent = n.indirizzo; $("nFrase").textContent = en() && n.frase_en ? n.frase_en : (n.frase || "");
+  const pin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+  const az = $("nAzioni"); az.innerHTML = "";
+  const a1 = el("a", "btn oro"); a1.href = n.mappe; a1.innerHTML = pin; a1.append(el("span", null, T("Apri in Mappe", "Open in Maps"))); az.append(a1);
+  if (n.sito) { const a2 = el("a", "btn bianco", T("Sito del negozio", "Shop website")); a2.href = n.sito; a2.target = "_blank"; a2.rel = "noopener"; az.append(a2); }
+  if (n.telefono) { const a3 = el("a", "btn bianco", T("Chiama", "Call")); a3.href = "tel:" + n.telefono.replace(/\s/g, ""); az.append(a3); }
+  $("ibanTxt").textContent = L.iban; $("ibanInt").textContent = L.intestatario ? T("Intestato a ", "Account holder: ") + L.intestatario : "";
+  $("copiaIban").textContent = T("Copia", "Copy");
+  if (!$("conferma").disabled) $("conferma").textContent = T("Confermo: lo regalo io", "Confirm: I'll give it");
+}
+function cambiaLingua() {
+  testi.forEach(e => e.innerHTML = en() ? e.dataset.en : e.dataset.it);
+  ph.forEach(e => e.placeholder = en() ? e.dataset.enPh : e.dataset.itPh);
+  $("lingua").textContent = en() ? "IT" : "EN"; document.documentElement.lang = lang;
+  intestazione(); if (caricata) disegna(); else $("griglia").firstElementChild.textContent = T("Carico la lista…", "Loading the list…");
+  if (!L.demo && $("fDemo")) $("fDemo").remove();
+}
+$("lingua").addEventListener("click", () => { lang = en() ? "it" : "en"; try { sessionStorage.setItem("lingua", lang); } catch (e) {} cambiaLingua(); });
+cambiaLingua();
+
+/* ---- disegna l'elenco ---- */
+function disegna(nuovi) {
+  const g = $("griglia"); g.innerHTML = "";
+  let liberi = 0, totale = 0;
+  for (const r of L.regali) {
+    const codici = L.codiciDi(r), presiQui = codici.filter(c => presi.has(c)).length;
+    const finito = presiQui === codici.length, mioQui = codici.some(c => mie[c] && presi.has(c));
+    totale++; if (!finito) liberi++;
+    if (filtro === "liberi" && finito) continue;
+    const c = el("article", "regalo" + (finito ? " preso" : "") + (mioQui ? " mio" : "") + (codici.some(x => nuovi && nuovi.has(x)) ? " appena" : ""));
+    const ic = el("div", "ic"); ic.innerHTML = svg(r.icona); c.append(ic);
+    c.append(el("h3", null, nomeR(r)), el("div", "nota", notaR(r)));
+    if (r.quote) {
+      const b = el("div", "barra"), i = el("i"); i.style.width = (presiQui / codici.length * 100) + "%"; b.append(i); c.append(b);
+      c.append(el("div", "quote-txt", T(presiQui + " quote su " + codici.length + " già regalate", presiQui + " of " + codici.length + " shares already given")));
+    }
+    const riga = el("div", "riga"), p = el("div", "prezzo", prezzoR(r));
+    p.append(el("small", null, r.dove === "iban" ? T("con bonifico", "by bank transfer") : T("al negozio", "at the shop"))); riga.append(p);
+    if (!finito) {
+      const btn = el("button", "btn oro", r.quote ? T("Regalo una quota", "Give a share") : T("Lo regalo io", "I'll give it")); btn.type = "button";
+      btn.addEventListener("click", () => apri(r)); riga.append(btn);
+      if (mioQui) riga.append(el("span", "stato mio", T("✓ Hai già regalato una quota", "✓ You already gave a share")));
+    } else riga.append(el("span", "stato" + (mioQui ? " mio" : ""), mioQui ? T("✓ L'hai scelto tu", "✓ Chosen by you") : T("Già scelto", "Already chosen")));
+    c.append(riga); g.append(c);
+  }
+  if (!g.children.length) g.append(el("div", "caricamento", T("Tutti i regali sono già stati scelti. Grazie a tutti!", "All the gifts have been chosen. Thank you all!")));
+  $("conta").textContent = en() ? liberi + " of " + totale + (liberi === 1 ? " gift still available" : " gifts still available")
+    : liberi === 1 ? "1 regalo ancora disponibile su " + totale : liberi + " regali ancora disponibili su " + totale;
+}
+
+document.querySelectorAll(".filtro button").forEach(b => b.addEventListener("click", () => {
+  filtro = b.dataset.f; document.querySelectorAll(".filtro button").forEach(x => x.classList.toggle("on", x === b)); if (caricata) disegna();
+}));
+
+/* ---- le scelte arrivano in tempo reale da Firebase ---- */
+onSnapshot(collection(db, base, "scelte"), snap => {
+  const prima = presi; presi = new Set(snap.docs.map(d => d.id));
+  const nuovi = primoGiro ? null : new Set([...presi].filter(x => !prima.has(x)));
+  primoGiro = false; caricata = true; $("avviso").classList.remove("on"); disegna(nuovi);
+}, err => {
+  console.error(err);
+  const a = $("avviso"); a.textContent = T("In questo momento la lista non si aggiorna. Controlla la connessione e riapri la pagina tra poco.", "The list is not updating right now. Check your connection and reopen the page in a moment."); a.classList.add("on");
+  if (primoGiro) { primoGiro = false; caricata = true; disegna(); }
+});
+
+/* ---- finestra "Lo regalo io" ---- */
+let scelto = null, invio = false;
+function apri(r) {
+  scelto = r; $("fIc").innerHTML = svg(r.icona); $("fTitolo").textContent = r.quote ? nomeR(r) + T(" – una quota", " – one share") : nomeR(r);
+  $("fPrezzo").textContent = prezzoR(r) + " · " + (r.dove === "iban" ? T("con bonifico", "by bank transfer") : T("al negozio", "at the shop"));
+  $("fErr").textContent = ""; $("fModulo").hidden = false; $("fFatto").hidden = true;
+  try { $("fNome").value = localStorage.getItem("lista-nome") || ""; } catch (e) {}
+  $("velo").classList.add("on"); $("foglio").classList.add("on");
+}
+function chiudi() { if (invio) return; $("velo").classList.remove("on"); $("foglio").classList.remove("on"); }
+$("velo").addEventListener("click", chiudi); $("chiudi").addEventListener("click", chiudi); $("fOk").addEventListener("click", chiudi);
+document.addEventListener("keydown", e => { if (e.key === "Escape") chiudi(); });
+$("fMsg").addEventListener("input", () => $("fCont").textContent = $("fMsg").value.length + " / 300");
+
+async function prova(codice, nome, msg) {
+  const b = writeBatch(db);
+  b.set(doc(db, base, "scelte", codice), { ts: serverTimestamp() });
+  b.set(doc(db, base, "nomi", codice), { nome, messaggio: msg, ts: serverTimestamp() });
+  await Promise.race([b.commit(), new Promise((_, no) => setTimeout(() => no({ code: "lento" }), 15000))]);
+}
+
+$("conferma").addEventListener("click", async () => {
+  if (invio || !scelto) return;
+  const nome = $("fNome").value.trim().slice(0, 60), msg = $("fMsg").value.trim().slice(0, 300);
+  if (!nome) { $("fErr").textContent = T("Scrivi il tuo nome, per favore: serve agli sposi per ringraziarti.", "Please write your name, so the couple can thank you."); $("fNome").focus(); return; }
+  const btn = $("conferma"); invio = true; btn.disabled = true; btn.innerHTML = '<span class="ruota"></span> ' + T("Sto salvando…", "Saving…"); $("fErr").textContent = "";
+  let ok = null, motivo = "";
+  /* per le quote si prova la prima libera; se un altro la prende nello stesso istante, si passa alla successiva */
+  const liberi = L.codiciDi(scelto).filter(c => !presi.has(c));
+  for (const c of liberi) {
+    try { await prova(c, nome, msg); ok = c; break; }
+    catch (e) { motivo = e && e.code || ""; if (motivo !== "permission-denied") break; }
+  }
+  invio = false; btn.disabled = false; btn.textContent = T("Confermo: lo regalo io", "Confirm: I'll give it");
+  if (ok) {
+    mie[ok] = nome; salvaMie(); try { localStorage.setItem("lista-nome", nome); } catch (e) {}
+    presi.add(ok); disegna();
+    const n = nomeR(scelto);
+    $("fFattoTxt").textContent = scelto.dove === "iban"
+      ? T("Hai scelto «" + n + (scelto.quote ? "» (una quota). " : "». ") + "Gli sposi vedranno il tuo nome e il tuo messaggio.",
+          "You chose «" + n + (scelto.quote ? "» (one share). " : "». ") + "The couple will see your name and your message.")
+      : T("Hai scelto «" + n + "». Lo trovi al negozio " + L.negozio.nome + ": basta dire che è per la lista di " + L.sposi + ".",
+          "You chose «" + n + "». You can find it at " + L.negozio.nome + ": just say it is for the wedding list of " + sposiT() + ".");
+    $("fIban").hidden = scelto.dove !== "iban";
+    $("fModulo").hidden = true; $("fFatto").hidden = false; $("foglio").scrollTop = 0; $("fMsg").value = ""; $("fCont").textContent = "0 / 300";
+  } else if (motivo === "permission-denied" || !liberi.length) {
+    $("fErr").textContent = scelto.quote ? T("Le quote sono appena finite: un altro invitato ha scelto l'ultima.", "The shares have just run out: another guest chose the last one.")
+      : T("Peccato! Un altro invitato ha appena scelto questo regalo. Scegline un altro.", "Sorry! Another guest has just chosen this gift. Please choose another one.");
+  } else if (motivo === "lento") {
+    $("fErr").textContent = T("La connessione è lenta. Chiudi e controlla: se sul regalo compare «L'hai scelto tu», è andato tutto bene; altrimenti riprova.",
+      "The connection is slow. Close and check: if the gift shows «Chosen by you», everything is fine; otherwise try again.");
+  } else {
+    $("fErr").textContent = T("Non sono riuscito a salvare. Controlla la connessione e riprova.", "It could not be saved. Check your connection and try again.");
+  }
+});
+
+$("copiaIban").addEventListener("click", async () => {
+  const b = $("copiaIban");
+  try { await navigator.clipboard.writeText(L.iban.replace(/\s/g, "")); b.textContent = T("Copiato ✓", "Copied ✓"); } catch (e) { b.textContent = T("Tieni premuto per copiare", "Press and hold to copy"); }
+  setTimeout(() => b.textContent = T("Copia", "Copy"), 2500);
+});
+</script>
+</body>
+</html>

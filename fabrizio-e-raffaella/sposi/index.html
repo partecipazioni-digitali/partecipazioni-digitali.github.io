@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Area sposi · Lista nozze</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fcf1d4;--paper:#fffdf8;--crema:#fbf5e6;--ink:#263a24;--soft:#5a6652;--sage:#3f6b3a;--sage-d:#2c4a29;--gold:#c99a2e;--gold-t:#a77a18;--line:#e8dcc2;--oro:linear-gradient(135deg,#f7df8e,#d8aa45 42%,#a87b1f 70%,#ebc865)}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:var(--bg);color:var(--ink);font:300 17px/1.55 Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:clip}
+.top{text-align:center;padding:44px 22px 26px;background:radial-gradient(circle at 50% 0,#fff8e2,var(--bg) 70%)}
+.corsivo{font-family:"Great Vibes",cursive;color:var(--gold-t);font-size:32px;line-height:1}
+h1{font:600 34px/1.1 "Cormorant Garamond",serif;margin:8px 0 4px;letter-spacing:.04em}
+h1 em{font-family:"Great Vibes",cursive;font-style:normal;font-weight:400;color:var(--gold-t);font-size:.8em;margin:0 .15em}
+.sotto{font-size:13px;letter-spacing:.16em;color:var(--soft);text-transform:uppercase}
+.box{max-width:620px;margin:0 auto;padding:0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 20px;border-radius:999px;border:1px solid var(--sage);background:var(--sage);color:#fff;font:400 15px Jost,sans-serif;text-decoration:none;cursor:pointer}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.oro{background:var(--oro);border:0;color:#3b2a08;font-weight:500;box-shadow:0 6px 14px -6px rgba(140,100,20,.7)}
+.btn.chiaro{background:#fff;color:var(--sage-d);border-color:var(--line)}
+.btn.rosso{background:#fff;color:#a3361a;border-color:#e4b9a8}
+.btn:disabled{opacity:.6;cursor:default}
+.btn:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* accesso */
+.accesso{max-width:400px;margin:10px auto 40px;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:26px 22px;text-align:center;box-shadow:0 18px 36px -26px rgba(60,70,40,.7)}
+.accesso .lucchetto{width:54px;height:54px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fffaf0,#f4e6c2);border:1px solid #ecd9a8}
+.accesso .lucchetto svg{width:28px;height:28px;fill:none;stroke:var(--gold-t);stroke-width:1.6}
+.accesso h2{font:600 26px "Cormorant Garamond",serif}
+.accesso p{font-size:15px;color:var(--soft);margin-top:4px}
+.campo{position:relative;margin-top:16px}
+.campo input{width:100%;font:400 18px Jost,sans-serif;padding:14px 52px 14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+.campo button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;background:none;color:var(--soft);cursor:pointer;display:grid;place-items:center}
+.campo button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6}
+.err{color:#a3361a;font-size:14px;min-height:20px;margin-top:10px}
+#entra{width:100%;min-height:50px;margin-top:6px;font-size:16px}
+.chi{font-size:12px;color:var(--soft);margin-top:14px;overflow-wrap:anywhere}
+
+/* pannello */
+#pannello{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.barra-alta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.barra-alta .ciao{font-family:"Great Vibes",cursive;color:var(--gold-t);font-size:28px;line-height:1}
+.tessere{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.tessera{background:linear-gradient(160deg,#335a2f,#4f7a47 70%,#5f855a);color:#fff;border-radius:16px;padding:12px 8px;text-align:center}
+.tessera b{display:block;font:600 32px/1 "Cormorant Garamond",serif;color:#f2d47e}
+.tessera span{font-size:13px;letter-spacing:.03em}
+.azioni{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:22px}
+.blocco{background:var(--crema);border:1px solid var(--line);border-radius:20px;padding:18px 14px;margin-bottom:16px}
+.blocco h2{font:600 24px "Cormorant Garamond",serif;text-align:center;margin-bottom:10px}
+.vuoto{text-align:center;color:var(--soft);font-size:15px;padding:8px 0}
+.scelta{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
+.scelta .testa{display:flex;gap:12px;align-items:center}
+.ic{width:46px;height:46px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffaf0,#f4e6c2);border:1px solid #ecd9a8;display:grid;place-items:center}
+.ic svg{width:28px;height:28px;fill:none;stroke:var(--gold-t);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.scelta h3{font:600 20px/1.15 "Cormorant Garamond",serif}
+.scelta .prezzo{font-size:13px;color:var(--gold-t)}
+.scelta .chi-ha{margin-top:10px;font-size:16px}
+.scelta .chi-ha b{font-weight:500}
+.scelta .quando{font-size:13px;color:var(--soft)}
+.scelta blockquote{margin-top:8px;background:#fbf3df;border-left:3px solid var(--gold);border-radius:0 10px 10px 0;padding:8px 12px;font:italic 500 18px/1.35 "Cormorant Garamond",serif;color:var(--ink);overflow-wrap:anywhere}
+.scelta .togli{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.scelta .togli .domanda{font-size:14px;color:#a3361a;width:100%}
+.libero{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid var(--line);font-size:15px}
+.libero:first-of-type{border-top:0}
+.libero span{color:var(--gold-t);font-size:13px;white-space:nowrap}
+.avviso{background:#fff3e6;border:1px solid #efc89b;color:#7a4a14;border-radius:14px;padding:10px 14px;font-size:14px;text-align:center;margin-bottom:14px}
+.ruota{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:gira .8s linear infinite}
+.btn.oro .ruota{border-color:rgba(59,42,8,.3);border-top-color:#3b2a08}
+@keyframes gira{to{transform:rotate(360deg)}}
+footer{text-align:center;font-size:13px;color:var(--soft);padding:10px 20px 34px}
+</style>
+</head>
+<body>
+
+<header class="top">
+ <div class="corsivo">Area riservata agli sposi</div>
+ <h1 id="titoloSposi">FABRIZIO <em>e</em> RAFFAELLA</h1>
+ <div class="sotto">Lista nozze · chi ha scelto cosa</div>
+</header>
+
+<div class="box">
+ <form class="accesso" id="accesso" hidden>
+  <div class="lucchetto"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+  <h2>Accesso sposi</h2>
+  <p>Scrivete la password che vi ha dato Fabrizio.</p>
+  <div class="campo">
+   <input id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
+   <button type="button" id="occhio" aria-label="Mostra la password"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </div>
+  <p class="err" id="err" aria-live="polite"></p>
+  <button class="btn oro" type="submit" id="entra">Entra</button>
+  <p class="chi" id="chi"></p>
+ </form>
+ <div class="caricamento vuoto" id="attesa">Un momento…</div>
+
+ <div id="pannello" hidden>
+  <div class="barra-alta">
+   <div class="ciao">Ciao sposi!</div>
+   <button class="btn chiaro" type="button" id="esci">Esci</button>
+  </div>
+  <div id="avviso" class="avviso" hidden></div>
+  <div class="tessere">
+   <div class="tessera"><b id="tScelti">0</b><span>scelti</span></div>
+   <div class="tessera"><b id="tLiberi">0</b><span>disponibili</span></div>
+   <div class="tessera"><b id="tMsg">0</b><span>messaggi</span></div>
+  </div>
+  <div class="azioni">
+   <button class="btn oro" type="button" id="scarica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Scarica elenco regali</button>
+   <a class="btn chiaro" href="../lista/">Vedi la lista come gli invitati</a>
+  </div>
+  <section class="blocco"><h2>Regali scelti</h2><div id="scelti"></div></section>
+  <section class="blocco"><h2>Ancora disponibili</h2><div id="liberi"></div></section>
+ </div>
+</div>
+
+<footer>Pagina riservata: non mandate questo link agli invitati.</footer>
+
+<script src="../lista/dati-lista.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const L = window.LISTA, $ = id => document.getElementById(id);
+const app = initializeApp(L.firebase), db = getFirestore(app), auth = getAuth(app);
+const base = "matrimoni/" + L.cartella, EMAIL = L.cartella + "@partecipazioni-digitali.it";
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const svg = n => '<svg viewBox="0 0 48 48" aria-hidden="true">' + (L.icone[n] || L.icone.piatti) + '</svg>';
+
+{ const [a, b] = L.sposi.split(" e ");
+  $("titoloSposi").replaceChildren(a.toUpperCase() + " ", el("em", null, "e"), " " + (b || "").toUpperCase());
+  document.title = "Area sposi · " + L.sposi; $("chi").textContent = "Accesso: " + EMAIL; }
+
+/* tutte le voci, con le quote separate (viaggio-1, viaggio-2, …) */
+const voci = [];
+for (const r of L.regali) L.codiciDi(r).forEach((c, i) => voci.push({ codice: c, r, nome: r.quote ? r.nome + " – quota " + (i + 1) : r.nome }));
+
+let scelte = new Map(), nomi = new Map(), stop = [];
+const quando = ts => { try { return ts.toDate().toLocaleString("it-IT", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } };
+
+/* accesso */
+$("occhio").addEventListener("click", () => { const p = $("pw"); p.type = p.type === "password" ? "text" : "password"; });
+$("accesso").addEventListener("submit", async e => {
+  e.preventDefault(); const pw = $("pw").value; if (!pw) { $("err").textContent = "Scrivete la password."; return; }
+  const b = $("entra"); b.disabled = true; b.innerHTML = '<span class="ruota"></span> Entro…'; $("err").textContent = "";
+  try { await signInWithEmailAndPassword(auth, EMAIL, pw); $("pw").value = ""; }
+  catch (x) {
+    const c = x && x.code || "";
+    $("err").textContent = c === "auth/too-many-requests" ? "Troppi tentativi: riprovate tra qualche minuto."
+      : c === "auth/network-request-failed" ? "Nessuna connessione: controllate internet e riprovate."
+      : "Password sbagliata. Controllate maiuscole e minuscole.";
+  }
+  b.disabled = false; b.textContent = "Entra";
+});
+$("esci").addEventListener("click", () => signOut(auth));
+
+onAuthStateChanged(auth, u => {
+  $("attesa").hidden = true;
+  stop.forEach(f => f()); stop = [];
+  if (!u) { $("accesso").hidden = false; $("pannello").hidden = true; return; }
+  if (u.email !== EMAIL) { signOut(auth); $("err").textContent = "Questo accesso è per un'altra coppia."; return; }
+  $("accesso").hidden = true; $("pannello").hidden = false;
+  const errore = x => { console.error(x); const a = $("avviso"); a.hidden = false;
+    a.textContent = x && x.code === "permission-denied" ? "Questo accesso non può leggere questa lista." : "In questo momento l'elenco non si aggiorna. Riaprite la pagina tra poco."; };
+  stop.push(onSnapshot(collection(db, base, "scelte"), s => { scelte = new Map(s.docs.map(d => [d.id, d.data()])); $("avviso").hidden = true; disegna(); }, errore));
+  stop.push(onSnapshot(collection(db, base, "nomi"), s => { nomi = new Map(s.docs.map(d => [d.id, d.data()])); disegna(); }, errore));
+});
+
+/* disegno */
+function disegna() {
+  const presi = voci.filter(v => scelte.has(v.codice)), liberi = voci.filter(v => !scelte.has(v.codice));
+  /* i più recenti in alto */
+  const t = v => { const d = nomi.get(v.codice) || scelte.get(v.codice) || {}; try { return d.ts.toMillis(); } catch (e) { return 0; } };
+  presi.sort((a, b) => t(b) - t(a));
+  $("tScelti").textContent = presi.length; $("tLiberi").textContent = liberi.length;
+  $("tMsg").textContent = [...nomi.values()].filter(n => n.messaggio).length;
+
+  const S = $("scelti"); S.innerHTML = "";
+  if (!presi.length) S.append(el("div", "vuoto", "Ancora nessun regalo scelto. Appena un invitato sceglie, compare qui da solo."));
+  for (const v of presi) {
+    const n = nomi.get(v.codice) || {}, c = el("div", "scelta");
+    const testa = el("div", "testa"), ic = el("div", "ic"); ic.innerHTML = svg(v.r.icona);
+    const tx = el("div"); tx.append(el("h3", null, v.nome), el("div", "prezzo", v.r.prezzo + (v.r.dove === "iban" ? " · bonifico" : " · negozio")));
+    testa.append(ic, tx); c.append(testa);
+    const chi = el("div", "chi-ha"); chi.append("Scelto da ", el("b", null, n.nome || "(nome non arrivato)")); c.append(chi);
+    c.append(el("div", "quando", quando(n.ts || scelte.get(v.codice).ts)));
+    if (n.messaggio) c.append(el("blockquote", null, "«" + n.messaggio + "»"));
+    const tg = el("div", "togli"), b = el("button", "btn rosso", "Togli questa scelta"); b.type = "button";
+    b.addEventListener("click", () => chiedi(tg, v)); tg.append(b); c.append(tg);
+    S.append(c);
+  }
+  const F = $("liberi"); F.innerHTML = "";
+  if (!liberi.length) F.append(el("div", "vuoto", "Tutti i regali sono stati scelti!"));
+  for (const v of liberi) { const r = el("div", "libero"); r.append(el("div", null, v.nome), el("span", null, v.r.prezzo)); F.append(r); }
+}
+
+/* togliere una scelta sbagliata: prima si chiede conferma */
+function chiedi(box, v) {
+  box.innerHTML = "";
+  const d = el("div", "domanda", "Togliere davvero la scelta di «" + v.nome + "»? Il regalo tornerà disponibile e il nome e il messaggio verranno cancellati.");
+  const si = el("button", "btn rosso", "Sì, togli"), no = el("button", "btn chiaro", "Annulla"); si.type = no.type = "button";
+  no.addEventListener("click", disegna);
+  si.addEventListener("click", async () => {
+    si.disabled = no.disabled = true; si.innerHTML = '<span class="ruota" style="border-top-color:#a3361a"></span> Tolgo…';
+    try { const b = writeBatch(db); b.delete(doc(db, base, "nomi", v.codice)); b.delete(doc(db, base, "scelte", v.codice)); await b.commit(); }
+    catch (x) { console.error(x); d.textContent = "Non sono riuscito a toglierla. Controllate la connessione e riprovate."; si.disabled = no.disabled = false; si.textContent = "Sì, togli"; }
+  });
+  box.append(d, si, no);
+}
+
+/* copia di sicurezza: file che si apre con Numbers, Excel o Fogli Google */
+$("scarica").addEventListener("click", () => {
+  const q = s => '"' + String(s == null ? "" : s).replace(/"/g, '""') + '"';
+  const righe = [["Regalo", "Prezzo indicativo", "Dove", "Stato", "Scelto da", "Messaggio", "Data"].map(q).join(";")];
+  for (const v of voci) {
+    const s = scelte.get(v.codice), n = nomi.get(v.codice) || {};
+    righe.push([v.nome, v.r.prezzo, v.r.dove === "iban" ? "bonifico" : "negozio", s ? "scelto" : "disponibile", s ? n.nome : "", s ? n.messaggio : "", s ? quando(n.ts || s.ts) : ""].map(q).join(";"));
+  }
+  const blob = new Blob(["﻿" + righe.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const oggi = new Date(), dd = String(oggi.getDate()).padStart(2, "0") + "-" + String(oggi.getMonth() + 1).padStart(2, "0") + "-" + oggi.getFullYear();
+  const a = el("a"); a.href = URL.createObjectURL(blob); a.download = "Lista nozze " + L.sposi + " " + dd + ".csv";
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+});
+</script>
+</body>
+</html>
