@@ -14,6 +14,8 @@
 body{background:var(--bg);color:var(--ink);font:300 17px/1.55 Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:clip}
 .indietro{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;z-index:20;background:rgba(255,253,248,.92);color:#263a24;font:500 13px Jost,sans-serif;text-decoration:none;padding:7px 13px;border-radius:18px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .lingua{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:20;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,253,248,.92);color:var(--sage-d);font:500 13px Jost,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.indietro,.lingua{transition:opacity .35s ease,transform .35s ease}
+.su-via{opacity:0;transform:translateY(-12px);pointer-events:none}
 .top{text-align:center;padding:58px 22px 30px;background:radial-gradient(circle at 50% 0,#fff8e2,var(--bg) 70%)}
 .corsivo{font-family:"Great Vibes",cursive;color:var(--gold-t);font-size:34px;line-height:1}
 h1{font:600 36px/1.1 "Cormorant Garamond",serif;margin:8px 0 6px;letter-spacing:.04em}
@@ -339,6 +341,11 @@ $("conferma").addEventListener("click", async () => {
     $("fErr").textContent = T("Non sono riuscito a salvare. Controlla la connessione e riprova.", "It could not be saved. Check your connection and try again.");
   }
 });
+
+/* pulsanti in alto: spariscono mentre scorri, tornano quando ti fermi (come nella partecipazione) */
+{ const bt = [document.querySelector(".indietro"), $("lingua")]; let tm = 0;
+  addEventListener("scroll", () => { if (scrollY < 40) { bt.forEach(b => b.classList.remove("su-via")); return; }
+    bt.forEach(b => b.classList.add("su-via")); clearTimeout(tm); tm = setTimeout(() => bt.forEach(b => b.classList.remove("su-via")), 900); }, { passive: true }); }
 
 $("copiaIban").addEventListener("click", async () => {
   const b = $("copiaIban");
