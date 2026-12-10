@@ -48,6 +48,8 @@ h1 em{font-family:"Great Vibes",cursive;font-style:normal;font-weight:400;color:
 .tessera b{display:block;font:600 32px/1 "Cormorant Garamond",serif;color:#f2d47e}
 .tessera span{font-size:13px;letter-spacing:.03em}
 .azioni{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:22px}
+.excel{text-align:center;margin:-12px 0 20px}
+.excel button{border:0;background:none;color:var(--soft);font:400 13px Jost,sans-serif;text-decoration:underline;cursor:pointer}
 .blocco{background:var(--crema);border:1px solid var(--line);border-radius:20px;padding:18px 14px;margin-bottom:16px}
 .blocco h2{font:600 24px "Cormorant Garamond",serif;text-align:center;margin-bottom:10px}
 .vuoto{text-align:center;color:var(--soft);font-size:15px;padding:8px 0}
@@ -108,9 +110,10 @@ footer{text-align:center;font-size:13px;color:var(--soft);padding:10px 20px 34px
    <div class="tessera"><b id="tMsg">0</b><span>messaggi</span></div>
   </div>
   <div class="azioni">
-   <button class="btn oro" type="button" id="scarica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Scarica elenco regali</button>
+   <button class="btn oro" type="button" id="scarica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Scarica elenco regali (PDF)</button>
    <a class="btn chiaro" href="../lista/">Vedi la lista come gli invitati</a>
   </div>
+  <p class="excel"><button type="button" id="scaricaCsv">Serve per Excel? Scarica la tabella</button></p>
   <section class="blocco"><h2>Regali scelti</h2><div id="scelti"></div></section>
   <section class="blocco"><h2>Ancora disponibili</h2><div id="liberi"></div></section>
  </div>
@@ -211,18 +214,98 @@ function chiedi(box, v) {
   box.append(d, si, no);
 }
 
-/* copia di sicurezza: file che si apre con Numbers, Excel o Fogli Google */
-$("scarica").addEventListener("click", () => {
+/* ---- elenco regali in PDF (fatto qui nel telefono, senza servizi esterni) ---- */
+function creaPdf(L, voci, scelte, nomi, quando) {
+  const W = 595, H = 842, M = 48;               /* foglio A4, margini */
+  /* larghezze dei caratteri Helvetica (per andare a capo giusti) */
+  const LW = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+  const base = ch => ch.normalize("NFD")[0];
+  const larg = (t, sz, b) => { let w = 0; for (const ch of t) { const c = base(ch).charCodeAt(0); w += (c >= 32 && c <= 126 ? LW[c - 32] : 556) * (b ? 1.08 : 1); } return w * sz / 1000; };
+  /* lettere accentate, €, virgolette: codifica WinAnsi dei PDF */
+  const SPEC = { "€": 128, "‚": 130, "„": 132, "…": 133, "‘": 145, "’": 146, "“": 147, "”": 148, "•": 149, "–": 150, "—": 151 };
+  const cod = t => { let s = ""; for (const ch of t) { let c = ch.charCodeAt(0); if (SPEC[ch]) c = SPEC[ch]; else if (c > 255 || (c >= 128 && c < 160)) c = 63;
+    const x = String.fromCharCode(c); s += (x === "(" || x === ")" || x === "\\") ? "\\" + x : x; } return s; };
+  const aCapo = (t, sz, maxW, b) => { const out = []; let riga = "";
+    for (const p of String(t).split(/\s+/)) { const prova = riga ? riga + " " + p : p;
+      if (larg(prova, sz, b) <= maxW) riga = prova; else { if (riga) out.push(riga); riga = p; } }
+    if (riga) out.push(riga); return out.length ? out : [""]; };
+
+  const pagine = []; let ops = [], y = 0;
+  const nuova = () => { ops = []; pagine.push(ops); y = H - M; };
+  const testo = (t, x, sz, f, col) => { ops.push("BT /" + f + " " + sz + " Tf " + (col || "0.15 0.23 0.14") + " rg " + x.toFixed(1) + " " + y.toFixed(1) + " Td (" + cod(t) + ") Tj ET"); };
+  const linea = (x1, x2, col, sp) => ops.push((col || "0.79 0.6 0.18") + " RG " + (sp || 0.8) + " w " + x1 + " " + y.toFixed(1) + " m " + x2 + " " + y.toFixed(1) + " l S");
+  const spazio = h => { if (y - h < M + 20) nuova(); };
+
+  const presi = voci.filter(v => scelte.has(v.codice)), liberi = voci.filter(v => !scelte.has(v.codice));
+  const oggi = new Date().toLocaleString("it-IT", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
+  nuova();
+  testo("Lista nozze", M, 11, "F1", "0.65 0.48 0.09"); y -= 26;
+  testo(L.sposi, M, 24, "F2", "0.17 0.29 0.16"); y -= 18;
+  testo(L.data + "  ·  elenco scaricato il " + oggi, M, 10, "F1", "0.35 0.4 0.32"); y -= 12;
+  linea(M, W - M, null, 1.2); y -= 20;
+  testo("Regali scelti: " + presi.length + "     Ancora disponibili: " + liberi.length + "     Messaggi: " + [...nomi.values()].filter(n => n.messaggio).length, M, 11, "F2"); y -= 28;
+
+  testo("REGALI SCELTI", M, 12, "F2", "0.25 0.42 0.23"); y -= 18;
+  if (!presi.length) { testo("Ancora nessun regalo scelto.", M, 11, "F1"); y -= 18; }
+  for (const v of presi) {
+    const n = nomi.get(v.codice) || {}, s = scelte.get(v.codice);
+    const msg = n.messaggio ? aCapo("«" + n.messaggio + "»", 10.5, W - 2 * M - 14, false) : [];
+    const nomeRighe = aCapo(v.nome, 12, W - 2 * M - 150, true);
+    spazio(22 + nomeRighe.length * 15 + 16 + msg.length * 14);
+    nomeRighe.forEach((r, i) => { testo(r, M, 12, "F2"); if (!i) testo(v.r.prezzo + (v.r.dove === "iban" ? " · bonifico" : " · negozio"), W - M - 140, 10, "F1", "0.65 0.48 0.09"); y -= 15; });
+    testo("Scelto da: " + (n.nome || "(nome non arrivato)") + "   –   " + quando(n.ts || (s && s.ts)), M, 10.5, "F1", "0.3 0.35 0.28"); y -= 14;
+    for (const r of msg) { testo(r, M + 14, 10.5, "F3", "0.2 0.25 0.18"); y -= 14; }
+    y -= 4; linea(M, W - M, "0.9 0.86 0.76", 0.5); y -= 16;
+  }
+
+  spazio(60); y -= 8;
+  testo("ANCORA DISPONIBILI", M, 12, "F2", "0.25 0.42 0.23"); y -= 18;
+  if (!liberi.length) { testo("Tutti i regali sono stati scelti!", M, 11, "F1"); y -= 16; }
+  for (const v of liberi) { spazio(16); testo("•  " + v.nome, M, 11, "F1"); testo(v.r.prezzo, W - M - 140, 10, "F1", "0.65 0.48 0.09"); y -= 16; }
+
+  /* numeri di pagina */
+  const tot = pagine.length;
+  pagine.forEach((p, i) => { ops = p; y = 28; testo("Pagina " + (i + 1) + " di " + tot + "  ·  Partecipazioni Digitali", M, 8.5, "F1", "0.5 0.5 0.45"); });
+
+  /* montaggio del file PDF */
+  const obj = [];
+  const add = s => { obj.push(s); return obj.length; };
+  const f1 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  const f2 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  const f3 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>");
+  const pagesId = obj.length + 1 + pagine.length * 2; const kids = [];
+  for (const p of pagine) {
+    const s = p.join("\n"); const c = add("<< /Length " + s.length + " >>\nstream\n" + s + "\nendstream");
+    kids.push(add("<< /Type /Page /Parent " + pagesId + " 0 R /MediaBox [0 0 " + W + " " + H + "] /Resources << /Font << /F1 " + f1 + " 0 R /F2 " + f2 + " 0 R /F3 " + f3 + " 0 R >> >> /Contents " + c + " 0 R >>"));
+  }
+  add("<< /Type /Pages /Kids [" + kids.map(k => k + " 0 R").join(" ") + "] /Count " + kids.length + " >>");
+  const cat = add("<< /Type /Catalog /Pages " + pagesId + " 0 R >>");
+  let out = "%PDF-1.4\n%\xe2\xe3\xcf\xd3\n"; const xref = [];
+  obj.forEach((o, i) => { xref.push(out.length); out += (i + 1) + " 0 obj\n" + o + "\nendobj\n"; });
+  const xs = out.length;
+  out += "xref\n0 " + (obj.length + 1) + "\n0000000000 65535 f \n" + xref.map(x => String(x).padStart(10, "0") + " 00000 n \n").join("");
+  out += "trailer\n<< /Size " + (obj.length + 1) + " /Root " + cat + " 0 R >>\nstartxref\n" + xs + "\n%%EOF";
+  const b = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) b[i] = out.charCodeAt(i) & 255;
+  return new Blob([b], { type: "application/pdf" });
+}
+
+const scaricaFile = (blob, est) => {
+  const oggi = new Date(), dd = String(oggi.getDate()).padStart(2, "0") + "-" + String(oggi.getMonth() + 1).padStart(2, "0") + "-" + oggi.getFullYear();
+  const a = el("a"); a.href = URL.createObjectURL(blob); a.download = "Lista nozze " + L.sposi + " " + dd + "." + est;
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+};
+/* copia di sicurezza in PDF: si apre su qualsiasi telefono e computer */
+$("scarica").addEventListener("click", () => scaricaFile(creaPdf(L, voci, scelte, nomi, quando), "pdf"));
+/* la stessa copia come tabella, per chi usa Excel, Numbers o Fogli Google */
+$("scaricaCsv").addEventListener("click", () => {
   const q = s => '"' + String(s == null ? "" : s).replace(/"/g, '""') + '"';
   const righe = [["Regalo", "Prezzo indicativo", "Dove", "Stato", "Scelto da", "Messaggio", "Data"].map(q).join(";")];
   for (const v of voci) {
     const s = scelte.get(v.codice), n = nomi.get(v.codice) || {};
     righe.push([v.nome, v.r.prezzo, v.r.dove === "iban" ? "bonifico" : "negozio", s ? "scelto" : "disponibile", s ? n.nome : "", s ? n.messaggio : "", s ? quando(n.ts || s.ts) : ""].map(q).join(";"));
   }
-  const blob = new Blob(["﻿" + righe.join("\r\n")], { type: "text/csv;charset=utf-8" });
-  const oggi = new Date(), dd = String(oggi.getDate()).padStart(2, "0") + "-" + String(oggi.getMonth() + 1).padStart(2, "0") + "-" + oggi.getFullYear();
-  const a = el("a"); a.href = URL.createObjectURL(blob); a.download = "Lista nozze " + L.sposi + " " + dd + ".csv";
-  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  scaricaFile(new Blob(["\ufeff" + righe.join("\r\n")], { type: "text/csv;charset=utf-8" }), "csv");
 });
 </script>
 </body>
