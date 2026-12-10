@@ -236,7 +236,7 @@ function creaPdf(L, voci, scelte, nomi, quando) {
   const testo = (t, x, sz, f, col) => { const pezzi = String(t).split(/(€)/); let px = x;
     for (const p of pezzi) { if (!p) continue;
       ops.push("BT /" + f + " " + sz + " Tf " + (col || "0.15 0.23 0.14") + " rg " + px.toFixed(1) + " " + y.toFixed(1) + " Td (" + cod(p) + ") Tj ET");
-      px += p === "€" ? sz * 0.62 : larg(p, sz, f === "F2"); } };
+      px += p === "€" ? sz * 0.78 : larg(p, sz, f === "F2"); } };
   const linea = (x1, x2, col, sp) => ops.push((col || "0.79 0.6 0.18") + " RG " + (sp || 0.8) + " w " + x1 + " " + y.toFixed(1) + " m " + x2 + " " + y.toFixed(1) + " l S");
   const spazio = h => { if (y - h < M + 20) nuova(); };
 
