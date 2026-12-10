@@ -232,7 +232,11 @@ function creaPdf(L, voci, scelte, nomi, quando) {
 
   const pagine = []; let ops = [], y = 0;
   const nuova = () => { ops = []; pagine.push(ops); y = H - M; };
-  const testo = (t, x, sz, f, col) => { ops.push("BT /" + f + " " + sz + " Tf " + (col || "0.15 0.23 0.14") + " rg " + x.toFixed(1) + " " + y.toFixed(1) + " Td (" + cod(t) + ") Tj ET"); };
+  /* il simbolo € si scrive da solo, in posizione fissa: alcuni telefoni lo disegnano più largo e mangiano lo spazio dopo */
+  const testo = (t, x, sz, f, col) => { const pezzi = String(t).split(/(€)/); let px = x;
+    for (const p of pezzi) { if (!p) continue;
+      ops.push("BT /" + f + " " + sz + " Tf " + (col || "0.15 0.23 0.14") + " rg " + px.toFixed(1) + " " + y.toFixed(1) + " Td (" + cod(p) + ") Tj ET");
+      px += p === "€" ? sz * 0.62 : larg(p, sz, f === "F2"); } };
   const linea = (x1, x2, col, sp) => ops.push((col || "0.79 0.6 0.18") + " RG " + (sp || 0.8) + " w " + x1 + " " + y.toFixed(1) + " m " + x2 + " " + y.toFixed(1) + " l S");
   const spazio = h => { if (y - h < M + 20) nuova(); };
 
