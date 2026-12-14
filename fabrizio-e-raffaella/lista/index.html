@@ -58,6 +58,9 @@ h1 em{font-family:"Great Vibes",cursive;font-style:normal;font-weight:400;color:
 .prezzo small{display:block;font:400 12px Jost,sans-serif;color:var(--soft);letter-spacing:.04em}
 .stato{font:500 14px Jost,sans-serif;padding:8px 14px;border-radius:999px;background:#efe7d3;color:#7b6d4c;display:inline-flex;align-items:center;gap:6px}
 .stato.mio{background:#e3eedb;color:var(--sage-d)}
+.annulla{font:400 14px Jost,sans-serif;background:none;border:0;padding:6px 2px;min-height:44px;color:#9a3b2e;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.annulla.chiedi{color:#fff;background:#9a3b2e;border-radius:999px;padding:8px 14px;text-decoration:none}
+.annulla:disabled{opacity:.6;cursor:default}
 .regalo.preso{opacity:.62;filter:saturate(.5)}
 .regalo.preso.mio{opacity:1;filter:none;border-color:#b9cfac}
 .regalo.appena{animation:appena 1.2s ease}
@@ -152,6 +155,7 @@ footer .demo{display:block;margin-top:6px;font-style:italic}
    <li data-en="Choose a gift and tap «I&#39;ll give it».">Scegliete un regalo e toccate «Lo regalo io».</li>
    <li data-en="Write your name (and, if you like, a message for the couple).">Scrivete il vostro nome (e, se volete, un messaggio per gli sposi).</li>
    <li data-en="The gift becomes «Already chosen» for everyone, so nobody buys it twice.">Il regalo diventa «Già scelto» per tutti, così nessuno lo prende due volte.</li>
+   <li data-en="Changed your mind? From the same phone you can tap «Cancel my choice» and the gift becomes available again.">Avete cambiato idea? Dallo stesso telefono toccate «Annulla la mia scelta» e il regalo torna disponibile.</li>
    <li data-en="Buy it at the shop shown above or, for the items paid by bank transfer, use the couple&#39;s IBAN.">Acquistatelo al negozio indicato sopra, oppure, per le voci con bonifico, usate l'IBAN degli sposi.</li>
   </ol>
  </div>
@@ -199,6 +203,11 @@ const CHIAVE = "lista-scelte-" + L.cartella;   /* le scelte fatte da questo tele
 let presi = new Set(), primoGiro = true, filtro = "tutti", caricata = false;
 const mie = (() => { try { return JSON.parse(localStorage.getItem(CHIAVE) || "{}"); } catch (e) { return {}; } })();
 const salvaMie = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(mie)); } catch (e) {} };
+/* chiave segreta di ogni scelta fatta da questo telefono: serve solo per poterla annullare (14/12/2026) */
+const CHIAVI = "lista-chiavi-" + L.cartella;
+const chiavi = (() => { try { return JSON.parse(localStorage.getItem(CHIAVI) || "{}"); } catch (e) { return {}; } })();
+const salvaChiavi = () => { try { localStorage.setItem(CHIAVI, JSON.stringify(chiavi)); } catch (e) {} };
+const nuovaChiave = () => { const a = new Uint8Array(16); crypto.getRandomValues(a); return [...a].map(x => x.toString(16).padStart(2, "0")).join(""); };
 const svg = n => '<svg viewBox="0 0 48 48" aria-hidden="true">' + (L.icone[n] || L.icone.piatti) + '</svg>';
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
@@ -264,7 +273,14 @@ function disegna(nuovi) {
       btn.addEventListener("click", () => apri(r)); riga.append(btn);
       if (mioQui) riga.append(el("span", "stato mio", T("✓ Hai già regalato una quota", "✓ You already gave a share")));
     } else riga.append(el("span", "stato" + (mioQui ? " mio" : ""), mioQui ? T("✓ L'hai scelto tu", "✓ Chosen by you") : T("Già scelto", "Already chosen")));
-    c.append(riga); g.append(c);
+    c.append(riga);
+    /* "Annulla la mia scelta": solo sulle scelte fatte da questo telefono (dopo il 14/12, quelle con la chiave) */
+    const mioCod = codici.find(x => mie[x] && chiavi[x] && presi.has(x));
+    if (mioCod) {
+      const a = el("button", "annulla", r.quote ? T("Annulla la mia quota", "Cancel my share") : T("Annulla la mia scelta", "Cancel my choice")); a.type = "button";
+      a.addEventListener("click", () => annulla(mioCod, a, r)); const ra = el("div", "riga"); ra.append(a); c.append(ra);
+    }
+    g.append(c);
   }
   if (!g.children.length) g.append(el("div", "caricamento", T("Tutti i regali sono già stati scelti. Grazie a tutti!", "All the gifts have been chosen. Thank you all!")));
   $("conta").textContent = en() ? liberi + " of " + totale + (liberi === 1 ? " gift still available" : " gifts still available")
@@ -300,10 +316,10 @@ $("velo").addEventListener("click", chiudi); $("chiudi").addEventListener("click
 document.addEventListener("keydown", e => { if (e.key === "Escape") chiudi(); });
 $("fMsg").addEventListener("input", () => $("fCont").textContent = $("fMsg").value.length + " / 300");
 
-async function prova(codice, nome, msg) {
+async function prova(codice, nome, msg, k) {
   const b = writeBatch(db);
   b.set(doc(db, base, "scelte", codice), { ts: serverTimestamp() });
-  b.set(doc(db, base, "nomi", codice), { nome, messaggio: msg, ts: serverTimestamp() });
+  b.set(doc(db, base, "nomi", codice), { nome, messaggio: msg, ts: serverTimestamp(), k });
   await Promise.race([b.commit(), new Promise((_, no) => setTimeout(() => no({ code: "lento" }), 15000))]);
 }
 
@@ -316,7 +332,8 @@ $("conferma").addEventListener("click", async () => {
   /* per le quote si prova la prima libera; se un altro la prende nello stesso istante, si passa alla successiva */
   const liberi = L.codiciDi(scelto).filter(c => !presi.has(c));
   for (const c of liberi) {
-    try { await prova(c, nome, msg); ok = c; break; }
+    const k = nuovaChiave();
+    try { await prova(c, nome, msg, k); ok = c; chiavi[c] = k; salvaChiavi(); break; }
     catch (e) { motivo = e && e.code || ""; if (motivo !== "permission-denied") break; }
   }
   invio = false; btn.disabled = false; btn.textContent = T("Confermo: lo regalo io", "Confirm: I'll give it");
@@ -341,6 +358,34 @@ $("conferma").addEventListener("click", async () => {
     $("fErr").textContent = T("Non sono riuscito a salvare. Controlla la connessione e riprova.", "It could not be saved. Check your connection and try again.");
   }
 });
+
+/* ---- "Annulla la mia scelta": primo tocco chiede conferma, secondo tocco annulla ---- */
+let annullando = false;
+async function annulla(codice, btn, r) {
+  if (annullando) return;
+  if (!btn.classList.contains("chiedi")) {
+    btn.classList.add("chiedi"); btn.textContent = T("Tocca di nuovo per annullare", "Tap again to cancel");
+    setTimeout(() => { if (btn.isConnected && !annullando) { btn.classList.remove("chiedi"); btn.textContent = r.quote ? T("Annulla la mia quota", "Cancel my share") : T("Annulla la mia scelta", "Cancel my choice"); } }, 4000);
+    return;
+  }
+  annullando = true; btn.disabled = true; btn.textContent = T("Sto annullando…", "Cancelling…");
+  try {
+    const b = writeBatch(db);
+    b.set(doc(db, base, "annulli", codice), { k: chiavi[codice], ts: serverTimestamp() });
+    b.delete(doc(db, base, "scelte", codice));
+    b.delete(doc(db, base, "nomi", codice));
+    await Promise.race([b.commit(), new Promise((_, no) => setTimeout(() => no({ code: "lento" }), 15000))]);
+    delete mie[codice]; delete chiavi[codice]; salvaMie(); salvaChiavi(); presi.delete(codice); disegna();
+  } catch (e) {
+    console.error(e);
+    const a = $("avviso");
+    a.textContent = e && e.code === "lento" ? T("La connessione è lenta: controlla tra poco se il regalo è tornato disponibile.", "The connection is slow: check in a moment if the gift is available again.")
+      : T("Non sono riuscito ad annullare. Riprova, oppure chiedi agli sposi di togliere la scelta.", "It could not be cancelled. Try again, or ask the couple to remove the choice.");
+    a.classList.add("on"); setTimeout(() => a.classList.remove("on"), 6000);
+    btn.disabled = false; btn.classList.remove("chiedi"); btn.textContent = r.quote ? T("Annulla la mia quota", "Cancel my share") : T("Annulla la mia scelta", "Cancel my choice");
+  }
+  annullando = false;
+}
 
 /* pulsanti in alto: spariscono mentre scorri, tornano quando ti fermi (come nella partecipazione) */
 { const bt = [document.querySelector(".indietro"), $("lingua")]; let tm = 0;
