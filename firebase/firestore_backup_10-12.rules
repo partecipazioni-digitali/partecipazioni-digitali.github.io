@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function sposi(c) {
+      return request.auth != null
+        && request.auth.token.email == c + '@partecipazioni-digitali.it';
+    }
+    match /matrimoni/{c}/scelte/{r} {
+      allow read: if true;
+      allow create: if r.matches('^[a-z0-9-]{1,40}$')
+        && request.resource.data.keys().hasOnly(['ts'])
+        && request.resource.data.ts == request.time;
+      allow delete: if sposi(c);
+    }
+    match /matrimoni/{c}/nomi/{r} {
+      allow read, delete: if sposi(c);
+      allow create: if request.resource.data.keys().hasOnly(['nome','messaggio','ts'])
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() > 0
+        && request.resource.data.nome.size() <= 60
+        && request.resource.data.messaggio is string
+        && request.resource.data.messaggio.size() <= 300
+        && request.resource.data.ts == request.time
+        && !exists(/databases/$(database)/documents/matrimoni/$(c)/scelte/$(r))
+        && existsAfter(/databases/$(database)/documents/matrimoni/$(c)/scelte/$(r));
+    }
+  }
+}

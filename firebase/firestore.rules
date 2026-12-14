@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function sposi(c) {
+      return request.auth != null
+        && request.auth.token.email == c + '@partecipazioni-digitali.it';
+    }
+    function percorso(c, coll, r) {
+      return /databases/$(database)/documents/matrimoni/$(c)/$(coll)/$(r);
+    }
+    // l'invitato annulla la sua scelta: nella stessa operazione scrive in "annulli" la chiave segreta
+    // che solo il suo telefono conosce, e cancella "scelte" e "nomi" (14/12/2026)
+    function chiaveGiusta(c, r, salvata) {
+      return existsAfter(percorso(c, 'annulli', r))
+        && getAfter(percorso(c, 'annulli', r)).data.k == salvata;
+    }
+    match /matrimoni/{c}/scelte/{r} {
+      allow read: if true;
+      allow create: if r.matches('^[a-z0-9-]{1,40}$')
+        && request.resource.data.keys().hasOnly(['ts'])
+        && request.resource.data.ts == request.time;
+      allow delete: if sposi(c)
+        || (!existsAfter(percorso(c, 'nomi', r))
+            && 'k' in get(percorso(c, 'nomi', r)).data
+            && chiaveGiusta(c, r, get(percorso(c, 'nomi', r)).data.k));
+    }
+    match /matrimoni/{c}/nomi/{r} {
+      allow read: if sposi(c);
+      allow delete: if sposi(c)
+        || (!existsAfter(percorso(c, 'scelte', r))
+            && 'k' in resource.data
+            && chiaveGiusta(c, r, resource.data.k));
+      allow create: if request.resource.data.keys().hasOnly(['nome','messaggio','ts','k'])
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() > 0
+        && request.resource.data.nome.size() <= 60
+        && request.resource.data.messaggio is string
+        && request.resource.data.messaggio.size() <= 300
+        && request.resource.data.ts == request.time
+        && (!('k' in request.resource.data)
+            || (request.resource.data.k is string
+                && request.resource.data.k.size() >= 20
+                && request.resource.data.k.size() <= 64))
+        && !exists(percorso(c, 'scelte', r))
+        && existsAfter(percorso(c, 'scelte', r));
+    }
+    // chiavi degli annullamenti: si possono solo scrivere, nessuno le può leggere
+    match /matrimoni/{c}/annulli/{r} {
+      allow create, update: if r.matches('^[a-z0-9-]{1,40}$')
+        && request.resource.data.keys().hasOnly(['k','ts'])
+        && request.resource.data.k is string
+        && request.resource.data.k.size() >= 20
+        && request.resource.data.k.size() <= 64
+        && request.resource.data.ts == request.time;
+    }
+  }
+}
